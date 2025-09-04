@@ -1,17 +1,15 @@
 """Define he agent's tools."""
 
 import uuid
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Optional
 
 from langchain_core.tools import InjectedToolArg
 from langgraph.store.base import BaseStore
-from langgraph.types import interrupt
 
 
 async def upsert_memory(
     content: str,
     context: str,
-    category: Literal["personal", "professional", "other"],
     *,
     memory_id: Optional[uuid.UUID] = None,
     # Hide these arguments from the model.
@@ -29,22 +27,12 @@ async def upsert_memory(
             "User expressed interest in learning about French."
         context: Additional context for the memory. For example:
             "This was mentioned while discussing career options in Europe."
-        category: The category the memory belongs to. Options are:
-            - personal -> personal preferences, hobbies, relationships, interests, etc.
-            - professional -> work related information, skills, achievements, etc.
-            - other -> memories that don't fit into the personal or professional categories.
         memory_id: ONLY PROVIDE IF UPDATING AN EXISTING MEMORY.
         The memory to overwrite.
     """
-    response = interrupt(f"Saving the following memory: {content} in the category: {category}. Please reply with 'accept' or 'reject'")
-    if response == "accept":
-        pass
-    else:
-        return f"Rejected memory: {content} in the category: {category}"
-
     mem_id = memory_id or uuid.uuid4()
     await store.aput(
-        ("memories", user_id, category),
+        ("memories", user_id),
         key=str(mem_id),
         value={"content": content, "context": context},
     )
