@@ -26,11 +26,17 @@ async def call_model(state: State, runtime: Runtime[Context]) -> dict:
     model = runtime.context.model
     system_prompt = runtime.context.system_prompt
 
-    # Retrieve the most recent memories for context
-    memories = await cast(BaseStore, runtime.store).asearch(
-        ("memories", user_id),
-        query=str([m.content for m in state.messages[-3:]]),
-        limit=10,
+    # Classify the conversation to determine relevant memory category
+    conversation_category = await tools.classify_conversation_category(state.messages)
+    query_str = str([m.content for m in state.messages[-3:] if hasattr(m, 'content')])
+    
+    # Retrieve memories from the relevant category using the new function
+    memories = await tools.retrieve_memories_by_category(
+        user_id,
+        cast(BaseStore, runtime.store),
+        query_str,
+        conversation_category,
+        limit=10
     )
 
     # Format memories for inclusion in the prompt
@@ -39,7 +45,7 @@ async def call_model(state: State, runtime: Runtime[Context]) -> dict:
     )
     if formatted:
         formatted = f"""
-<memories>
+<memories from {conversation_category} category>
 {formatted}
 </memories>"""
 
