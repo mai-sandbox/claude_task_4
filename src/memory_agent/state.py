@@ -15,6 +15,12 @@ class State:
 
     messages: Annotated[list[AnyMessage], add_messages]
     """The messages in the conversation."""
+    
+    pending_memory: dict = None
+    """Memory pending user approval."""
+    
+    user_approval: str = ""
+    """User's approval response for pending memory."""
 
 
 __all__ = [
