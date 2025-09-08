@@ -15,6 +15,9 @@ class State:
 
     messages: Annotated[list[AnyMessage], add_messages]
     """The messages in the conversation."""
+    
+    pending_memories: list[dict] = None
+    """Memories waiting for user confirmation before saving."""
 
 
 __all__ = [
