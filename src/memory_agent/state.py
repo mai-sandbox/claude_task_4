@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Optional
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph import add_messages
@@ -15,6 +16,12 @@ class State:
 
     messages: Annotated[list[AnyMessage], add_messages]
     """The messages in the conversation."""
+    
+    pending_memories: Optional[list[dict]] = None
+    """Memories pending user confirmation before storage."""
+    
+    user_confirmation: Optional[str] = None
+    """User's confirmation response (accept/reject)."""
 
 
 __all__ = [
