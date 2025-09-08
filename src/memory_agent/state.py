@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Dict, Any, Optional
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph import add_messages
@@ -15,6 +16,12 @@ class State:
 
     messages: Annotated[list[AnyMessage], add_messages]
     """The messages in the conversation."""
+    
+    pending_memory: Optional[Dict[str, Any]] = None
+    """Memory awaiting user confirmation."""
+    
+    awaiting_confirmation: bool = False
+    """Whether the system is waiting for user confirmation."""
 
 
 __all__ = [
